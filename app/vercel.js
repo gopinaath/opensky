@@ -58,6 +58,13 @@ class CustomGateway extends WhisperGateway {
     const root = normalizeBaseUrl(options.baseUrl);
     this.endpoint = root + chatCompletionsPath(root);
   }
+  // Amazon Bedrock rejects function tools with OpenAI GPT models on Chat
+  // Completions unless reasoning is off ("set reasoning_effort to 'none'").
+  options() {
+    return /(^|\.)openai\.gpt-/.test(this.model)
+      ? { reasoning_effort: "none" }
+      : {};
+  }
 }
 
 module.exports = { Vercel, CustomGateway, WhisperGateway, gatewayModels };
